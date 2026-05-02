@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      background: #e8f0ff; /* very light royal blue background */
+    }
+
+    /* NAV BAR */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #024CAA; /* Royal Blue */
+      color: white;
+      padding: 12px 30px;
+      font-size: 18px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+
+    .nav-center {
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-center a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    .nav-center a:hover {
+      color: #ffca28;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: white;
+      min-width: 150px;
+      border-radius: 6px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    }
+
+    .dropdown-content a {
+      color: #024CAA;
+      padding: 10px 14px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .dropdown-content a:hover {
+      background: #e6e6e6;
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logout-icon {
+      background: #e53935;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    .logout-icon:hover {
+      background: #c62828;
+    }
+
+    /* MAIN DASHBOARD CARD */
+    .dashboard-card {
+      width: 55%;
+      background: white;
+      margin: 70px auto;
+      padding: 40px 0;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .dashboard-card h2 {
+      font-size: 32px;
+      color: #024CAA;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 30px;
+      color: #000;
+      margin-top: 5px;
+    }
+
+    .total-count {
+      font-size: 36px;
+      color: #024CAA;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .count-boxes {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    .inner-box {
+      width: 230px;
+      background: white;
+      padding: 22px 0;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0px 5px 12px rgba(0,0,0,0.15);
+      border: 2px solid #024CAA;
+    }
+
+    .inner-box-title {
+      color: #024CAA;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .inner-box-value {
+      margin-top: 10px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #024CAA;
+    }
+    
+  </style>
+</head>
+
+<body>
+  <nav>
+    <div class="nav-center">
+      <a href="#">Dashboard</a>
+
+      <div class="dropdown">
+        <a href="#">Master ▼</a>
+        <div class="dropdown-content">
+          <a href="{{ url_for('dept_list') }}">Department</a>
+          <a href="{{ url_for('staff_list') }}">Staffs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="username-right">👤 {{ session['user_name'] }}</div>
+      <a href="{{ url_for('login') }}" class="logout-icon">Logout</a>
+    </div>
+  </nav>
+  <div class="dashboard-card">
+    <div class="label"><b>TOTAL STAFF</b></div>
+    <div class="total-count">{{ total_staff }}</div>
+
+    <div class="count-boxes">
+      <div class="inner-box">
+        <div class="inner-box-title">MALE STAFF</div>
+        <div class="inner-box-value">{{ male_count }}</div>
+      </div>
+
+      <div class="inner-box">
+        <div class="inner-box-title">FEMALE STAFF</div>
+        <div class="inner-box-value">{{ female_count }}</div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

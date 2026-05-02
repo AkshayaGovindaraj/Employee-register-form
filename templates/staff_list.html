@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff List</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    h2 { text-align: center; color: #024CAA; }
+    table { width: 95%; margin: 20px auto; border-collapse: collapse; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    th, td { padding: 10px; text-align: center; border: 1px solid #ccc; }
+    th { background-color: #024CAA; color: white; }
+    tr:nth-child(even) { background-color: #f2f2f2; }
+    tr:hover { background-color: #ddd; }
+    a.button { padding: 6px 12px; border-radius: 4px; text-decoration: none; font-weight: bold; }
+    a.edit { background: #28a745; color: white; }
+    a.delete { background: #dc3545; color: white; }
+    .top-link { width: 95%; margin: 20px auto; text-align: right; }
+    .top-link a { background: #024CAA; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+    .top-link a:hover { background: #013f8a; }
+    img.thumb { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; }
+     nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1a237e;
+      color: white;
+      padding: 12px 30px;
+      box-shadow: 0 4px 8px rgba(93, 88, 88, 0.2);
+      font-size: 18px;
+      position: fixed; 
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .nav-left, .nav-center, .nav-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-center {
+      gap: 25px;
+    }
+
+    .nav-center a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+
+    .nav-center a:hover {
+      color: #ffca28;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: white;
+      min-width: 160px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      z-index: 10;
+    }
+
+    .dropdown-content a {
+      color: #1a237e;
+      padding: 10px 14px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .dropdown-content a:hover {
+      background-color: #f2f2f2;
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .username-right {
+      font-weight: bold;
+    }
+
+    .logout-icon {
+      color: rgb(255, 255, 255);
+      font-size: 18px;
+      text-decoration: none;
+      background: #e53935;
+      padding: 6px 6px;
+      border-radius: 5px;
+      transition: background 0.3s;
+      margin-right: 80px;
+    }
+
+    .logout-icon:hover {
+      background: #c62828;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-center">
+      <a href="{{ url_for('welcome') }}">Dashboard</a>
+
+      <div class="dropdown">
+        <a href="#">Master ▼</a>
+        <div class="dropdown-content">
+          <a href="{{ url_for('dept_list') }}">Department</a>
+          <a href="{{ url_for('staff_list') }}">Staffs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="username-right">👤 {{ session['user_name'] }}</div>
+      <a href="{{ url_for('login') }}" class="logout-icon">⏻ Logout</a>
+    </div>
+  </nav><br><br>
+
+<div class="top-link">
+  <a href="{{ url_for('staff_add') }}">➕ Add Staff</a>
+</div>
+
+<h2>Staff List</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Sno</th>
+      <th>Name</th>
+      <th>Employee ID</th>
+      <th>Gender</th>
+      <th>Department</th>
+      <th>Date of Joining</th>
+      <th>Designation</th>
+      <th>Image</th>
+      <th>Marital Status</th>
+      <th>DOB</th>
+      <th>Mobile</th>
+      <th>Email</th>
+      <th>Address</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for s in staff %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ s.Name }}</td>
+      <td>{{ s.EmpId }}</td>
+      <td>{{ s.Gender }}</td>
+      <td>{{ s['Department Name'] }}</td>
+      <td>{{ s.doj }}</td>
+      <td>{{ s.Designation }}</td>
+     <td>
+    {% if s.Image %}
+        <a href="{{ url_for('static', filename='uploads/' ~ s.Image) }}" target="_blank">
+            <img src="{{ url_for('static', filename='uploads/' ~ s.Image) }}"
+                 alt="Staff Image"
+                 style="width:60px; height:60px; object-fit:cover; border-radius:6px; border:1px solid #ccc; cursor:pointer;">
+        </a>
+    {% else %}
+        <span style="color:#888;">No Image</span>
+    {% endif %}
+</td>
+      <td>{{ s['Marital Status'] }}</td>
+      <td>{{ s.Dob }}</td>
+      <td>{{ s['Mobile Number'] }}</td>
+      <td>{{ s.Email }}</td>
+      <td>{{ s.Address }}</td>
+
+      <td>
+        <a href="{{ url_for('staff_edit', sno=s.Sno) }}" class="icon-btn edit-icon">📝</a>
+        <a href="{{ url_for('staff_delete', sno=s.Sno) }}" onclick="return confirm('Are you sure you want to delete this department?');"
+               class="icon-btn delete-icon">
+               🗑️
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="13">No staff found.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>

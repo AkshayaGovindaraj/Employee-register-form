@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Department</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0;
+      padding-top: 75px;
+      color: #000000;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1a237e;
+      color: white;
+      padding: 12px 30px;
+      box-shadow: 0 4px 8px rgba(93, 88, 88, 0.2);
+      font-size: 18px;
+      position: fixed; 
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .nav-left, .nav-center, .nav-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-center {
+      gap: 25px;
+    }
+
+    .nav-center a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+
+    .nav-center a:hover {
+      color: #ffca28;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: white;
+      min-width: 160px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      z-index: 10;
+    }
+
+    .dropdown-content a {
+      color: #1a237e;
+      padding: 10px 14px;
+      text-decoration: none;
+      display: block;
+    }
+
+    .dropdown-content a:hover {
+      background-color: #f2f2f2;
+    }
+
+    .dropdown:hover .dropdown-content {
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .username-right {
+      font-weight: bold;
+    }
+
+    .logout-icon {
+      color: rgb(255, 255, 255);
+      font-size: 18px;
+      text-decoration: none;
+      background: #e53935;
+      padding: 6px 10px;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+
+    .logout-icon:hover {
+      background: #c62828;
+    }
+
+    .form-container {
+      background:blur;
+      padding: 40px 45px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      width: 600px;
+      margin: auto;
+      margin-top: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    h2 {
+      text-align: center;
+      color: #000000;
+      margin-bottom: 25px;
+      font-size: 26px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #000000;
+      font-size: 16px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(231, 228, 228, 0.85);
+      margin-bottom: 20px;
+      font-size: 15px;
+      outline: none;
+      color: #000000;
+    }
+
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    .status-group {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status-group label {
+      color: rgb(0, 0, 0);
+      font-weight: normal;
+    }
+
+    button {
+      width: 100%;
+      background: #0015ff;
+      border: none;
+      padding: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #303f9f;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #000000;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-center">
+       <a href="{{ url_for('welcome') }}">Dashboard</a>
+
+      <div class="dropdown">
+        <a href="#">Master ▼</a>
+        <div class="dropdown-content">
+          <a href="{{ url_for('dept_list') }}">Department</a>
+          <a href="#">Staffs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="username-right">👤 {{ session['user_name'] }}</div>
+      <a href="{{ url_for('login') }}" class="logout-icon">⏻ Logout</a>
+    </div>
+  </nav>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div style="position: relative; margin: 20px auto; width: 50%; 
+                background: #ff4444; padding: 12px 20px; 
+                color: white; text-align: center;
+                border-radius: 6px; font-size: 16px;">
+        {% for category, message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+  <div class="form-container">
+    {% if dept %}
+        <h2>Edit Department</h2>
+        <form method="POST" action="{{ url_for('dept_edit', id=dept['id']) }}">
+    {% else %}
+        <h2>Add Department</h2>
+        <form method="POST" action="{{ url_for('dept_add') }}">
+    {% endif %}
+
+      <label for="dept_name">Department Name:</label>
+      <input 
+        type="text" 
+        id="dept_name" 
+        name="dept_name" 
+        value="{{ dept['Department Name'] if dept else '' }}"
+        placeholder="Enter department name" 
+        required
+      >
+
+      <label for="description">Description:</label>
+      <textarea 
+        id="description" 
+        name="description" 
+        required>{{ dept['Description'] if dept else '' }}</textarea>
+
+      <label>Status:</label>
+      <div class="status-group">
+        <label>
+            <input type="radio" name="status" value="Active"
+              {% if dept and dept['Is_Active'] == 1 %}checked{% endif %}> Active
+        </label>
+
+        <label>
+            <input type="radio" name="status" value="Inactive"
+              {% if dept and dept['Is_Active'] == 0 %}checked{% endif %}> Inactive
+        </label>
+      </div>
+
+      <button type="submit">
+        {% if dept %}Update Department{% else %}Save Department{% endif %}
+      </button>
+    </form>
+
+    <a href="{{ url_for('dept_list') }}" class="back-link">← Back to list</a>
+  </div>
+
+</body>
+</html>

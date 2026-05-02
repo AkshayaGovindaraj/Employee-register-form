@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESET PASSWORD</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('{{ url_for('static', filename='background.jpg') }}') no-repeat center center fixed;
+      background-size : cover;
+      display : flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+         }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+     
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 50px;
+      box-shadow: 0 8px 30px rgb(112, 111, 111);
+      backdrop-filter: blur(8px);
+      font-style: oblique;
+    }
+
+    h2 {
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 40px;
+      font-style: normal;
+    }
+
+    label {
+      color: #ffffff;
+      font-size: 16px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 40px 10px 12px;
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      background: transparent;
+      color: #ffffff;
+      outline: none;
+      font-style: oblique;
+    }
+
+    .eye-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2019ae;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #3c3cff;
+    }
+
+    .footer {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .footer a {
+      color: #000000;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    #strength-text, #match-text {
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <div class="container">
+    <h2>Reset Password</h2>
+    <form action="{{ url_for('passform') }}" method="POST">
+  <label for="email">Email</label>
+  <div class="input-group">
+    <input type="email" id="email" name="email" placeholder="Enter your email" required
+           style="width: 100%; padding: 10px 12px; border: 1px solid rgba(0, 0, 0, 0.3); 
+                  border-radius: 8px; background: transparent; color: #000000; outline: none; font-style: oblique;">
+  </div>
+
+  <label for="old-password">Old Password</label>
+  <div class="input-group">
+    <input type="password" id="old-password" name="old_password" placeholder="Enter old password" required
+           oninput="checkStrength(this.value); checkMatch();">
+    <span class="eye-icon" onclick="togglePassword('old-password', this)">👁️</span>
+  </div>
+  
+  <label for="new-password">New Password</label>
+  <div class="input-group">
+    <input type="password" id="new-password" name="new_password" placeholder="Enter new password" required
+           oninput="checkStrength(this.value); checkMatch();">
+    <span class="eye-icon" onclick="togglePassword('new-password', this)">👁️</span>
+  </div>
+  <div id="strength-text"></div>
+
+  <label for="confirm-password">Confirm Password</label>
+  <div class="input-group">
+    <input type="password" id="confirm-password" name="confirm_password" placeholder="Confirm new password" required
+           oninput="checkMatch();">
+    <span class="eye-icon" onclick="togglePassword('confirm-password', this)">👁️</span>
+  </div>
+  <div id="match-text"></div>
+
+  <button type="submit" class="btn">Update Password</button>
+
+  <div class="footer">
+    <a href="{{ url_for('login') }}">Back to Login</a>
+  </div>
+</form>
+<script>
+    function togglePassword(id, icon){
+      const input = document.getElementById(id);
+      if(input.type === "password"){
+        input.type = "text";
+        icon.textContent = "🙈";
+      } else {
+        input.type = "password";
+        icon.textContent = "👁️";
+      }
+    }
+
+    function checkStrength(password) {
+      const strengthText = document.getElementById('strength-text');
+      if (password.length === 0) {
+        strengthText.textContent = '';
+        return;
+      }
+
+      const hasLower = /[a-z]/.test(password);
+      const hasUpper = /[A-Z]/.test(password);
+      const hasNumber = /[0-9]/.test(password);
+      const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+      if (password.length < 6) {
+        strengthText.textContent = 'Weak Password';
+        strengthText.style.color = 'red';
+      } else if (hasLower && hasUpper && hasNumber && hasSpecial && password.length >= 8) {
+        strengthText.textContent = 'Strong Password';
+        strengthText.style.color = 'limegreen';
+      } else {
+        strengthText.textContent = 'Medium Password';
+        strengthText.style.color = 'orange';
+      }
+    }
+
+    function checkMatch() {
+      const newPass = document.getElementById('new-password').value;
+      const confirmPass = document.getElementById('confirm-password').value;
+      const matchText = document.getElementById('match-text');
+
+      if (confirmPass.length === 0) {
+        matchText.textContent = '';
+        return;
+      }
+
+      if (newPass === confirmPass) {
+        matchText.textContent = '✅ Passwords match';
+        matchText.style.color = 'limegreen';
+      } else {
+        matchText.textContent = '❌ Passwords do not match';
+        matchText.style.color = 'red';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff Registration</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    nav {
+      background: #024CAA;
+      padding: 12px 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a { color: white; text-decoration: none; margin-right: 20px; font-weight: bold; }
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-content {
+      display: none; position: absolute; background-color: white; min-width: 160px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2); z-index: 1;
+    }
+    .dropdown-content a {
+      color: #024CAA; padding: 10px 14px; text-decoration: none; display: block;
+    }
+    .dropdown:hover .dropdown-content { display: block; }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .username-right { font-size: 15px; }
+    .logout-icon { color: #FFD700; font-weight: bold; }
+
+    .container {
+      width: 70%; margin: 50px auto; background: #ffffff; padding: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2); border-radius: 10px;
+    }
+
+    .tab-buttons { display: flex; border-bottom: 2px solid #ddd; margin-bottom: 20px; }
+    .tab-btn {
+      flex: 1; padding: 14px; text-align: center; cursor: pointer; font-weight: bold;
+      background: #eee; border-right: 1px solid #ccc; transition: 0.3s;
+    }
+    .tab-btn.active { background: #024CAA; color: white; }
+    .tab-btn.disabled { pointer-events:none; background:#ccc!important; color:#777!important; opacity:0.7; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    label { font-weight: bold; }
+    input, select, textarea {
+      width: 100%; padding: 10px; margin: 10px 0 20px 0; border: 1px solid #aaa; border-radius: 5px;
+    }
+
+    .submit-btn {
+      background: #024CAA; color: white; padding: 6px 20px; border: none;
+      border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;
+    }
+    .submit-btn:hover { background: #013f8a; }
+
+    .btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top:10px; }
+
+    .cancel-btn {
+      background-color: red; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;
+    }
+    
+
+  </style>
+</head>
+
+<body>
+  <nav>
+    <div class="nav-center">
+      <a href="{{ url_for('welcome') }}">Dashboard</a>
+
+      <div class="dropdown">
+        <a href="#">Master ▼</a>
+        <div class="dropdown-content">
+          <a href="{{ url_for('dept_list') }}">Department</a>
+          <a href="{{ url_for('staff_add') }}">Staffs</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="username-right">👤 {{ session['user_name'] }}</div>
+      <a href="{{ url_for('login') }}" class="logout-icon">⏻ Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="tab-buttons">
+      <div id="btn-official" class="tab-btn active" onclick="showTab('official')">Official Details</div>
+      <div id="btn-personal" class="tab-btn disabled" onclick="openPersonalTab()">Personal Details</div>
+    </div>
+    <div id="official" class="tab-content active">
+
+      {% if staff %}
+      <form id="officialForm" action="{{ url_for('staff_edit', sno=staff.Sno) }}" method="POST" enctype="multipart/form-data">
+      {% else %}
+      <form id="officialForm" action="{{ url_for('staff_add') }}" method="POST" enctype="multipart/form-data">
+      {% endif %}
+
+        <input type="hidden" name="form_type" value="official">
+
+        {% if staff %}
+        <input type="hidden" name="sno" value="{{ staff.Sno }}">
+        {% endif %}
+
+        <label>Name</label>
+        <input type="text" name="name" value="{{ staff.Name if staff else '' }}" required>
+
+        <label>Employee ID</label>
+<input type="text"
+       id="emp_id"
+       name="emp_id"
+       value="{{ staff.EmpId if staff else '' }}"
+       onkeyup="checkEmpId()"
+       required>
+<span id="emp_error" style="color:red; font-weight:bold;"></span>
+
+     <div class="form-group" style="margin-bottom: 20px;">
+    <label>Gender:</label>
+
+    <div style="display: flex; align-items: center; gap: 40px; margin-top: 10px;">
+        <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="radio" name="Gender" value="Male" required
+                {% if staff.Gender == 'Male' %}checked{% endif %}>
+            <span>Male</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px;">
+            <input type="radio" name="Gender" value="Female" required
+                {% if staff.Gender == 'Female' %}checked{% endif %}>
+            <span>Female</span>
+        </label>
+    </div>
+</div>
+
+</div>  
+        <label>Date of joining</label>
+        <input type="date" name="doj" value="{{ staff.doj if staff else '' }}" required>
+
+        <label>Department</label>
+        <select name="dept_name" required>
+          <option value="">-- Select Department --</option>
+          {% for d in departments %}
+          <option value="{{ d['Department Name'] }}" {% if staff and staff['Department Name']==d['Department Name'] %}selected{% endif %}>{{ d['Department Name'] }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Designation</label>
+        <input type="text" name="designation" value="{{ staff.Designation if staff else '' }}" required>
+
+        <label>Upload Image</label>
+        <div style="display: flex; align-items: center; gap: 20px;">
+          {% if staff and staff.Image %}
+          <a href="{{ url_for('static', filename='uploads/' ~ staff.Image) }}" target="_blank">
+            <img src="{{ url_for('static', filename='uploads/' ~ staff.Image) }}" width="90" height="90" style="object-fit:cover; border-radius:5px; border:1px solid #999;">
+          </a>
+          {% endif %}
+          <input type="file" name="image" accept="image/*">
+        </div>
+
+        <div class="btn-row">
+          <button id="saveContinueBtn" class="submit-btn" type="button">
+              {{ 'Update & Continue' if staff else 'Save & Continue' }}
+          </button>
+
+          <a href="{{ url_for('staff_list') }}" id="cancelBtn" class="cancel-btn">Cancel</a>
+        </div>
+      </form>
+    </div>
+    <div id="personal" class="tab-content">
+
+      {% if staff %}
+      <form action="{{ url_for('staff_edit', sno=staff.Sno) }}" method="POST">
+      {% else %}
+      <form action="{{ url_for('staff_add') }}" method="POST">
+      {% endif %}
+        <input type="hidden" name="form_type" value="personal">
+        {% if staff %}
+        <input type="hidden" name="sno" value="{{ staff.Sno }}">
+        {% endif %}
+
+        <label>Date of Birth (DOB)</label>
+        <input type="date" name="dob" value="{{ staff.Dob if staff else '' }}" required>
+
+        <label>Marital Status</label>
+        <select name="marital_status" required>
+          <option value="">-- Select --</option>
+          <option value="Single" {% if staff and staff['Marital Status']=='Single' %}selected{% endif %}>Single</option>
+          <option value="Married" {% if staff and staff['Marital Status']=='Married' %}selected{% endif %}>Married</option>
+          <option value="Divorced" {% if staff and staff['Marital Status']=='Divorced' %}selected{% endif %}>Divorced</option>
+          <option value="Widowed" {% if staff and staff['Marital Status']=='Widowed' %}selected{% endif %}>Widowed</option>
+        </select>
+
+       <label>Address</label>
+       <textarea name="address" rows="3" required>{{ staff.Address if staff else '' }}</textarea>
+
+
+        <label>Mobile No.</label>
+<input type="text" id="mobile" name="mobile"
+       maxlength="10"
+       pattern="\d{10}"
+       oninput="validateMobile(this)"
+       value="{{ staff['Mobile Number'] if staff else '' }}"
+       onkeyup="checkPhone()" required>
+<span id="phone_error" style="color:red; font-weight:bold;"></span>
+
+
+<label>Email</label>
+<input type="email"
+       id="email"
+       name="email"
+       value="{{ staff.Email if staff else '' }}"
+       onkeyup="checkEmail()"
+       required>
+<span id="email_error" style="color:red; font-weight:bold;"></span>
+
+
+        <button class="submit-btn" type="submit">Submit Personal Details</button>
+        <a href="{{ url_for('staff_list') }}" id="cancelBtn" class="cancel-btn" margin:50%;>Cancel</a>
+
+      </form>
+    </div>
+  </div>
+
+<script>
+let officialSubmitted = {{ 'true' if official_saved else 'false' }};
+const isEditing = {{ 'true' if staff else 'false' }};
+
+window.onload = function() 
+
+{
+  const personalBtn = document.getElementById("btn-personal");
+  if (officialSubmitted || isEditing) personalBtn.classList.remove("disabled");
+};
+if ({{ 'true' if official_saved else 'false' }}) {
+      showTab('personal');
+      document.getElementById("btn-personal").classList.remove("disabled");
+  }
+
+function showTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabName).classList.add('active');
+  document.getElementById("btn-" + tabName).classList.add('active');
+}
+
+function openPersonalTab() {
+  if (!officialSubmitted && !isEditing) {
+    alert("⚠️ Please submit the OFFICIAL DETAILS first!");
+    return;
+  }
+  showTab('personal');
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  const officialForm = document.getElementById("officialForm");
+   const personalForm = document.getElementById("personalForm");
+
+  const saveContinueBtn = document.getElementById("saveContinueBtn");
+
+  saveContinueBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+const requiredFields = ["name", "emp_id", "doj","Gender", "dept_name", "designation",];
+let notFilled = false;
+
+requiredFields.forEach(field => {
+    let value = officialForm.querySelector(`[name="${field}"]`).value.trim();
+    if (value === "") {
+        notFilled = true;
+    }
+});
+
+if (notFilled) {
+    alert("⚠️ Please fill all Official Details before continuing!");
+    return;
+}     const contInput = document.createElement("input");
+      contInput.type = "hidden";
+      contInput.name = "continue_flag";
+      contInput.value = "1";
+      officialForm.appendChild(contInput);
+
+      officialForm.submit();
+  });
+});
+
+function checkEmpId() {
+    let emp_id = document.getElementById("emp_id").value;
+
+    fetch("/check_emp_id", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "emp_id=" + emp_id
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data === "exists") {
+            alert("⚠️ Employee ID already exists!");
+            document.getElementById("emp_id").value = "";
+        }
+    });
+}
+
+    function checkEmail() {
+    let email = document.getElementById("email").value;
+
+    fetch("/check_email", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "email=" + email
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data === "exists") {
+            alert("⚠️ Email already exists!");
+            document.getElementById("email").value = "";
+        }
+    });
+}
+
+function checkPhone() {
+    let phone = document.getElementById("mobile").value;
+
+    fetch("/check_phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "mobile=" + phone   
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data === "exists") {
+            alert("⚠️ Mobile Number already exists!");
+            document.getElementById("mobile").value = "";
+        }
+    });
+}
+function validateMobile(input) {
+    input.value = input.value.replace(/\D/g, '');
+    if (input.value.length > 10) {
+        input.value = input.value.slice(0, 10);
+    }
+}
+
+
+
+
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department List</title>
+    <style>
+    
+        body { 
+            font-family: 'Poppins', sans-serif;
+            background:white;
+            padding: 0;
+            margin: 0;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a237e;
+            color: white;
+            padding: 12px 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 18px;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-center a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+
+        .dropdown-content a {
+            color: #1a237e;
+            padding: 10px 14px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logout-icon {
+            background: #e53935;
+            padding: 6px 12px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+        }
+
+        h1 { 
+            text-align: center;
+            color: #000;
+            padding: 20px 0 10px 20px;
+        }
+
+        table {
+            width: 97%;
+            margin: auto;
+            border-collapse: collapse;
+            background: rgb(234, 226, 226);
+            box-shadow: 0 0 70px rgba(0, 0, 0, 0.3);
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;      
+        }
+
+        th {
+            background: #1a237e;
+            color: white;
+            text-align: center;
+        }
+
+        .add-btn {
+            background: #1a237e;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .active-badge {
+            background: green;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .inactive-badge {
+            background: red;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .icon-btn {
+            font-size: 18px;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .edit-icon {
+            color: #ffca28;
+        }
+
+        .delete-icon {
+            color: #e53935;
+        }
+
+    </style>
+
+    <script>
+        function toggleStatus(id, current) {
+            let newStatus = current === "Active" ? "Inactive" : "Active";
+
+            let confirmChange = confirm(
+                "Are you sure you want to change to " + newStatus + "?"
+            );
+
+            if (confirmChange) {
+                window.location.href = "/dept_status_change/" + id;
+            }
+        }
+    </script>
+
+</head>
+<body>
+
+<nav>
+    <div class="nav-center">
+        <a href="{{ url_for('welcome') }}">Dashboard</a>
+
+        <div class="dropdown">
+            <a href="#">Master ▼</a>
+            <div class="dropdown-content">
+                <a href="{{ url_for('dept_list') }}">Department</a>
+                <a href="#">Staffs</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-right">
+        <div>👤 {{ session['user_name'] }}</div>
+        <a href="{{ url_for('login') }}" class="logout-icon">⏻ Logout</a>
+    </div>
+</nav>
+
+<h1>Department List</h1>
+
+
+<div style="display: flex; justify-content: flex-end; margin: 0 20px 15px 0;">
+    <a href="{{ url_for('dept_add') }}" class="add-btn">+ Add Department</a>
+</div>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Department</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th style="text-align:center;">Action</th>
+    </tr>
+
+    {% for d in departments %}
+    <tr>
+        <td style="text-align: center;">{{ loop.index }}</td>
+        <td>{{ d['Department Name'] }}</td>
+        <td>{{ d['Description'] }}</td>
+
+        <td style="text-align: center;">
+            {% if d['Is_Active'] == 'Active' %}
+                <span class="active-badge" onclick="toggleStatus({{ d.id }}, 'Active')">Active</span>
+            {% else %}
+                <span class="inactive-badge" onclick="toggleStatus({{ d.id }}, 'Inactive')">Inactive</span>
+            {% endif %}
+        </td>
+
+
+        <td style="text-align:center;">
+            <a href="{{ url_for('dept_edit', id=d.id) }}" class="icon-btn edit-icon">📝</a>
+
+            <a href="{{ url_for('dept_delete', id=d.id) }}"
+               onclick="return confirm('Are you sure you want to delete this department?');"
+               class="icon-btn delete-icon">
+               🗑️
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
